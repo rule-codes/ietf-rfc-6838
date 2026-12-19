@@ -1,0 +1,27 @@
+extension IETF.RFC.`6838`.MediaType {
+
+    public enum Error: Swift::Error, Sendable, Equatable {
+
+        case missingSolidus(Swift::String)
+
+        case type(Name.Error)
+
+        case subtype(Name.Error)
+    }
+}
+
+extension IETF.RFC.`6838`.MediaType.Error: CustomStringConvertible {
+
+    public var description: Swift::String {
+        switch self {
+        case .missingSolidus(let text):
+            return "A media type is written as type/subtype; \"\(text)\" has no \"/\""
+
+        case .type(let error):
+            return "Type name: \(error)"
+
+        case .subtype(let error):
+            return "Subtype name: \(error)"
+        }
+    }
+}

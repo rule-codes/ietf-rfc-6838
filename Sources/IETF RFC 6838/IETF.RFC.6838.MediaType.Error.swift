@@ -7,6 +7,8 @@ extension IETF.RFC.`6838`.MediaType {
         case type(Name.Error)
 
         case subtype(Name.Error)
+
+        case parameter(Swift::String)
     }
 }
 
@@ -22,6 +24,9 @@ extension IETF.RFC.`6838`.MediaType.Error: CustomStringConvertible {
 
         case .subtype(let error):
             return "Subtype name: \(error)"
+
+        case .parameter(let text):
+            return "A parameter is written as name=value, with a token or a quoted string as value; \"\(text)\" is not"
         }
     }
 }

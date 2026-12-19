@@ -1,3 +1,4 @@
+import Foundation
 import IETF_RFC_6838
 import Testing
 
@@ -44,5 +45,23 @@ import Testing
         var mediaType = try MediaType("text/plain")
         mediaType.parameters = [.init(name: try .init("charset"), value: "utf-8")]
         #expect(mediaType.description == "text/plain; charset=utf-8")
+    }
+
+    @Test func `Parameters are read after the essence, a quoted value unquoted`() throws {
+        let mediaType = try MediaType("multipart/form-data; Boundary=\"a b\"; charset=utf-8")
+        #expect(mediaType.type == .multipart)
+        #expect(mediaType.parameter(try .init("boundary")) == "a b")
+        #expect(mediaType.parameter(try .init("charset")) == "utf-8")
+        #expect(mediaType.description == "multipart/form-data; boundary=\"a b\"; charset=utf-8")
+    }
+
+    @Test func `A parameter without a value is refused`() {
+        #expect(throws: MediaType.Error.parameter("charset")) { try MediaType("text/plain; charset") }
+    }
+
+    @Test func `A media type is coded as its text`() throws {
+        let mediaType = try MediaType("text/html; charset=utf-8")
+        let data = try JSONEncoder().encode(mediaType)
+        #expect(try JSONDecoder().decode(MediaType.self, from: data) == mediaType)
     }
 }

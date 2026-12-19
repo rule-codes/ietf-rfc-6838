@@ -20,26 +20,77 @@ extension IETF.RFC.`6838`.MediaType {
 
     public init(_ string: some StringProtocol) throws(Error) {
         let text = Swift::String(string)
-        guard let solidus = text.utf8.firstIndex(of: UInt8(ascii: "/")) else {
+        let parts = Self.parts(of: text[...])
+        let essence = Self.trimmed(parts.first ?? text[...])
+        guard let solidus = essence.utf8.firstIndex(of: UInt8(ascii: "/")) else {
             throw Error.missingSolidus(text)
         }
         let type: Name
         do throws(Name.Error) {
-            type = try Name(text[..<solidus])
+            type = try Name(essence[..<solidus])
         } catch {
             throw Error.type(error)
         }
         let subtype: Name
         do throws(Name.Error) {
-            subtype = try Name(text[text.utf8.index(after: solidus)...])
+            subtype = try Name(essence[essence.utf8.index(after: solidus)...])
         } catch {
             throw Error.subtype(error)
         }
-        self.init(type: type, subtype: subtype)
+        var parameters: [Parameter] = []
+        for part in parts.dropFirst() {
+            let parameter = Self.trimmed(part)
+            guard let equals = parameter.utf8.firstIndex(of: UInt8(ascii: "=")),
+                let value = Parameter.unquoted(parameter[parameter.utf8.index(after: equals)...])
+            else {
+                throw Error.parameter(Swift::String(parameter))
+            }
+            do throws(Name.Error) {
+                parameters.append(Parameter(name: try Name(parameter[..<equals]), value: value))
+            } catch {
+                throw Error.parameter(Swift::String(parameter))
+            }
+        }
+        self.init(type: type, subtype: subtype, parameters: parameters)
     }
 
     public var suffix: Name? {
         subtype.suffix
+    }
+
+    public func parameter(_ name: Name) -> Swift::String? {
+        parameters.first { $0.name == name }?.value
+    }
+
+    static func trimmed(_ text: Substring) -> Substring {
+        guard let first = text.firstIndex(where: { $0 != " " && $0 != "\t" }),
+            let last = text.lastIndex(where: { $0 != " " && $0 != "\t" })
+        else {
+            return text[text.endIndex...]
+        }
+        return text[first...last]
+    }
+
+    static func parts(of text: Substring) -> [Substring] {
+        var parts: [Substring] = []
+        var start = text.startIndex
+        var quoted = false
+        var escaped = false
+        for index in text.indices {
+            let character = text[index]
+            if escaped {
+                escaped = false
+            } else if quoted, character == "\\" {
+                escaped = true
+            } else if character == "\"" {
+                quoted.toggle()
+            } else if character == ";", !quoted {
+                parts.append(text[start..<index])
+                start = text.index(after: index)
+            }
+        }
+        parts.append(text[start...])
+        return parts.filter { !Self.trimmed($0).isEmpty }
     }
 }
 
@@ -53,3 +104,23 @@ extension IETF.RFC.`6838`.MediaType: CustomStringConvertible {
         return result
     }
 }
+
+#if !hasFeature(Embedded)
+    extension IETF.RFC.`6838`.MediaType: Codable {
+
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            let text = try container.decode(Swift::String.self)
+            do throws(Error) {
+                self = try Self(text)
+            } catch {
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: error.description)
+            }
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(description)
+        }
+    }
+#endif

@@ -1,6 +1,6 @@
 extension IETF.RFC.`6838`.MediaType {
 
-    @frozen public struct Name: Sendable, Hashable {
+    @frozen public struct Name: Hashable {
 
         public let rawValue: Swift::String
 

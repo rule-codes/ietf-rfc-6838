@@ -1,6 +1,6 @@
 extension IETF.RFC.`6838`.MediaType {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case missingSolidus(Swift::String)
 
@@ -30,3 +30,5 @@ extension IETF.RFC.`6838`.MediaType.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`6838`.MediaType.Error: Swift.Hashable {}

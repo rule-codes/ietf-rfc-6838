@@ -1,6 +1,6 @@
 extension IETF.RFC.`6838`.MediaType.Name {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -30,3 +30,5 @@ extension IETF.RFC.`6838`.MediaType.Name.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`6838`.MediaType.Name.Error: Swift.Hashable {}

@@ -1,6 +1,6 @@
 extension IETF.RFC.`6838`.MediaType {
 
-    @frozen public struct Parameter: Sendable, Hashable {
+    @frozen public struct Parameter: Hashable {
 
         public let name: Name
 

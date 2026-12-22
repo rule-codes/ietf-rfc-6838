@@ -55,6 +55,17 @@ import Testing
         #expect(mediaType.description == "multipart/form-data; boundary=\"a b\"; charset=utf-8")
     }
 
+    @Test func `utf8 states charset utf-8`() throws {
+        let mediaType = try MediaType("text/plain").utf8
+        #expect(mediaType.description == "text/plain; charset=utf-8")
+        #expect(mediaType.charset == "utf-8")
+    }
+
+    @Test func `with charset replaces a charset and keeps other parameters`() throws {
+        let mediaType = try MediaType("text/plain; Charset=latin1; format=flowed")
+        #expect(mediaType.with(charset: "utf-8").description == "text/plain; format=flowed; charset=utf-8")
+    }
+
     @Test func `A parameter without a value is refused`() {
         #expect(throws: MediaType.Error.parameter("charset")) { try MediaType("text/plain; charset") }
     }

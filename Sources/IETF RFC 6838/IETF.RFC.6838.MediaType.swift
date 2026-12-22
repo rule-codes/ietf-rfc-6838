@@ -20,8 +20,8 @@ extension IETF.RFC.`6838`.MediaType {
 
     public init(_ string: some StringProtocol) throws(Error) {
         let text = Swift::String(string)
-        let parts = Self.parts(of: text[...])
-        let essence = Self.trimmed(parts.first ?? text[...])
+        let parts = Self.parts(of: Substring(text))
+        let essence = Self.trimmed(parts.first ?? Substring(text))
         guard let solidus = essence.utf8.firstIndex(of: UInt8(ascii: "/")) else {
             throw Error.missingSolidus(text)
         }

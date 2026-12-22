@@ -17,6 +17,10 @@ import Testing
         #expect(throws: MediaType.Error.missingSolidus("text")) { try MediaType("text") }
     }
 
+    @Test func `Empty text is no media type`() {
+        #expect(throws: MediaType.Error.missingSolidus("")) { try MediaType("") }
+    }
+
     @Test func `An empty subtype is refused`() {
         #expect(throws: MediaType.Error.subtype(.empty)) { try MediaType("text/") }
     }

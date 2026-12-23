@@ -20,8 +20,8 @@ extension IETF.RFC.`6838`.MediaType {
 
     public init(_ string: some StringProtocol) throws(Error) {
         let text = Swift::String(string)
-        let parts = Self.parts(of: Substring(text))
-        let essence = Self.trimmed(parts.first ?? Substring(text))
+        var rest: Substring? = Substring(text)
+        let essence = Self.trimmed(Self.part(of: &rest) ?? Substring(text))
         guard let solidus = essence.utf8.firstIndex(of: UInt8(ascii: "/")) else {
             throw Error.missingSolidus(text)
         }
@@ -38,7 +38,7 @@ extension IETF.RFC.`6838`.MediaType {
             throw Error.subtype(error)
         }
         var parameters: [Parameter] = []
-        for part in parts.dropFirst() {
+        while let part = Self.part(of: &rest) {
             let parameter = Self.trimmed(part)
             guard let equals = parameter.utf8.firstIndex(of: UInt8(ascii: "=")),
                 let value = Parameter.unquoted(parameter[parameter.utf8.index(after: equals)...])
@@ -71,26 +71,31 @@ extension IETF.RFC.`6838`.MediaType {
         return text[first...last]
     }
 
-    static func parts(of text: Substring) -> [Substring] {
-        var parts: [Substring] = []
-        var start = text.startIndex
-        var quoted = false
-        var escaped = false
-        for index in text.indices {
-            let character = text[index]
-            if escaped {
-                escaped = false
-            } else if quoted, character == "\\" {
-                escaped = true
-            } else if character == "\"" {
-                quoted.toggle()
-            } else if character == ";", !quoted {
-                parts.append(text[start..<index])
-                start = text.index(after: index)
+    static func part(of rest: inout Substring?) -> Substring? {
+        while let text = rest {
+            var end: Substring.Index?
+            var quoted = false
+            var escaped = false
+            for index in text.indices {
+                let character = text[index]
+                if escaped {
+                    escaped = false
+                } else if quoted, character == "\\" {
+                    escaped = true
+                } else if character == "\"" {
+                    quoted.toggle()
+                } else if character == ";", !quoted {
+                    end = index
+                    break
+                }
+            }
+            let part = text[..<(end ?? text.endIndex)]
+            rest = end.map { text[text.index(after: $0)...] }
+            if !Self.trimmed(part).isEmpty {
+                return part
             }
         }
-        parts.append(text[start...])
-        return parts.filter { !Self.trimmed($0).isEmpty }
+        return nil
     }
 }
 

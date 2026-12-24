@@ -1,3 +1,5 @@
+internal import ASCII
+
 extension IETF.RFC.`6838`.MediaType {
 
     @frozen public struct Parameter: Hashable {
@@ -23,7 +25,7 @@ extension IETF.RFC.`6838`.MediaType.Parameter {
             return true
 
         default:
-            return IETF.RFC.`6838`.MediaType.Name.isAlphanumeric(unit)
+            return ASCII.Classification.isAlphanumeric(unit)
         }
     }
 

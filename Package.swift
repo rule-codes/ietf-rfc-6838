@@ -15,13 +15,15 @@ let package = Package(
         .library(name: "IETF RFC 6838", targets: ["IETF RFC 6838"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main")
+        .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
     ],
     targets: [
         .target(
             name: "IETF RFC 6838",
             dependencies: [
-                .product(name: "IETF RFC", package: "ietf-rfc")
+                .product(name: "ASCII", package: "ascii"),
+                .product(name: "IETF RFC", package: "ietf-rfc"),
             ]
         ),
         .testTarget(

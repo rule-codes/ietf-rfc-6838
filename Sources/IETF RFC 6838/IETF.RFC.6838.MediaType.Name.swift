@@ -1,3 +1,5 @@
+internal import ASCII
+
 extension IETF.RFC.`6838`.MediaType {
 
     @frozen public struct Name: Hashable {
@@ -22,19 +24,13 @@ extension IETF.RFC.`6838`.MediaType.Name {
         guard units.count <= Self.limit else {
             throw Error.tooLong(units.count)
         }
-        guard Self.isAlphanumeric(first) else {
+        guard ASCII.Classification.isAlphanumeric(first) else {
             throw Error.invalidFirst(first)
         }
         for unit in units.dropFirst() where !Self.isRestricted(unit) {
             throw Error.invalidCharacter(unit)
         }
         self.init(__unchecked: (), rawValue: Swift::String(string).lowercased())
-    }
-
-    static func isAlphanumeric(_ unit: UInt8) -> Bool {
-        (UInt8(ascii: "a")...UInt8(ascii: "z")).contains(unit)
-            || (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(unit)
-            || (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(unit)
     }
 
     static func isRestricted(_ unit: UInt8) -> Bool {
@@ -44,7 +40,7 @@ extension IETF.RFC.`6838`.MediaType.Name {
             return true
 
         default:
-            return isAlphanumeric(unit)
+            return ASCII.Classification.isAlphanumeric(unit)
         }
     }
 

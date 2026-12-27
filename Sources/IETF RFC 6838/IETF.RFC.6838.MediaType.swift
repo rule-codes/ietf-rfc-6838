@@ -63,36 +63,33 @@ extension IETF.RFC.`6838`.MediaType {
     }
 
     static func trimmed(_ text: Substring) -> Substring {
-        guard let first = text.firstIndex(where: { $0 != " " && $0 != "\t" }),
-            let last = text.lastIndex(where: { $0 != " " && $0 != "\t" })
-        else {
-            return text[text.endIndex...]
-        }
-        return text[first...last]
+        var text = text.drop(while: isBlank)
+        while let last = text.last, isBlank(last) { _ = text.popLast() }
+        return text
+    }
+
+    private static func isBlank(_ character: Character) -> Bool {
+        character == " " || character == "\t"
     }
 
     static func part(of rest: inout Substring?) -> Substring? {
         while let text = rest {
-            var end: Substring.Index?
             var quoted = false
             var escaped = false
-            for index in text.indices {
-                let character = text[index]
+            let part = text.utf8.prefix { unit in
                 if escaped {
                     escaped = false
-                } else if quoted, character == "\\" {
+                } else if quoted, unit == UInt8(ascii: "\\") {
                     escaped = true
-                } else if character == "\"" {
-                    quoted.toggle()
-                } else if character == ";", !quoted {
-                    end = index
-                    break
+                } else if unit == UInt8(ascii: "\"") {
+                    quoted = !quoted
                 }
+                return quoted || unit != UInt8(ascii: ";")
             }
-            let part = text[..<(end ?? text.endIndex)]
-            rest = end.map { text[text.index(after: $0)...] }
-            if !Self.trimmed(part).isEmpty {
-                return part
+            let left = text.utf8.dropFirst(part.count)
+            rest = left.isEmpty ? nil : Substring(left.dropFirst())
+            if !Self.trimmed(Substring(part)).isEmpty {
+                return Substring(part)
             }
         }
         return nil

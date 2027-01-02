@@ -14,7 +14,11 @@ let package = Package(
     products: [
         .library(name: "IETF RFC 6838", targets: ["IETF RFC 6838"])
     ],
+    traits: [
+        .trait(name: "Coder", description: "Media types as coder's Textual, which states their text for every format")
+    ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/coder", branch: "main"),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
     ],
@@ -22,13 +26,14 @@ let package = Package(
         .target(
             name: "IETF RFC 6838",
             dependencies: [
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "IETF RFC", package: "ietf-rfc"),
             ]
         ),
         .testTarget(
             name: "IETF RFC 6838 Tests",
-            dependencies: [.target(name: "IETF RFC 6838")]
+            dependencies: [.target(name: "IETF RFC 6838"), .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"]))]
         ),
     ],
     swiftLanguageModes: [.v6]
